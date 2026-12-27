@@ -1,6 +1,7 @@
 import type { Dir, Vec } from '../shared/types';
 import type { Input } from '../shared/services';
-import { el, PAUSE_EVENT, setRootClass } from './dom';
+import { sceneryDataUrl } from './art';
+import { el, img, PAUSE_EVENT, setRootClass } from './dom';
 
 const KEY_DIRS: Record<string, Dir> = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
@@ -20,6 +21,7 @@ export function createInput(root: HTMLElement): Input {
   let shutter = false;
   let pause = false;
   let stop = false;
+  let fruit = false;
   let layout: 'dpad' | 'stick' | 'none' = 'none';
   const keys = new Set<string>();
   let padDir: Dir | null = null;
@@ -40,6 +42,8 @@ export function createInput(root: HTMLElement): Input {
       if (!e.repeat) pendingDir = dir;
     } else if (e.code === 'KeyX' || e.key === 'Shift') {
       if (!e.repeat) stop = true;
+    } else if (e.code === 'KeyF') {
+      if (!e.repeat) fruit = true;
     } else if (e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) shutter = true;
@@ -167,7 +171,17 @@ export function createInput(root: HTMLElement): Input {
   // Keyboard and screen reader activation arrives as a click with no pointer.
   snap.addEventListener('click', (e) => { if (e.detail === 0 && !blocked()) shutter = true; });
 
-  const controls = el('div', 'sf-controls', pad, base, snap);
+  const mango = el('button', 'sf-fruit', img(sceneryDataUrl('fruit'), ''), el('b', 'sf-fruitcount', '3'));
+  mango.type = 'button';
+  mango.setAttribute('aria-label', 'Throw a fruit');
+  track(mango, (e) => {
+    if (e.type !== 'pointerdown') return;
+    mango.classList.add('sf-on');
+    if (!blocked()) fruit = true;
+  }, () => mango.classList.remove('sf-on'));
+  mango.addEventListener('click', (e) => { if (e.detail === 0 && !blocked()) fruit = true; });
+
+  const controls = el('div', 'sf-controls', pad, base, snap, mango);
   controls.addEventListener('contextmenu', (e) => e.preventDefault());
   root.append(controls);
 
@@ -204,6 +218,11 @@ export function createInput(root: HTMLElement): Input {
       shutter = false;
       return s;
     },
+    consumeFruit() {
+      const f = fruit && !blocked();
+      fruit = false;
+      return f;
+    },
     consumeStop() {
       const s = stop && !blocked();
       stop = false;
@@ -222,6 +241,7 @@ export function createInput(root: HTMLElement): Input {
       pendingDir = null;
       shutter = false;
       stop = false;
+      fruit = false;
       render();
     },
   };

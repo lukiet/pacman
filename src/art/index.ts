@@ -14,6 +14,8 @@ const toDataUrl = (source: string): string => `data:image/svg+xml;base64,${btoa(
 
 export const svgDataUrl = (animal: AnimalId, pose: Pose): string => toDataUrl(animalSvg(animal, pose));
 
+export const sceneryDataUrl = (key: SceneryKey): string => toDataUrl(scenerySvg(key));
+
 export function loadArt(scene: Phaser.Scene): void {
   for (const id of ANIMALS) {
     for (const pose of POSES) {

@@ -1,8 +1,9 @@
 /** Part 1: maze trails. */
 import Phaser from 'phaser';
-import { createTrailsWorld, type CoreTrailsWorld } from '../core';
-import type { AnimalId, Vec } from '../shared/types';
+import type { CoreTrailsWorld } from '../core';
+import type { AnimalId, GameEvent, Vec } from '../shared/types';
 import { COLOR, DEPTH, sortDepth, T } from './common';
+import { grassKey, groundKey } from './park-art';
 import { RoundScene } from './round';
 
 const SIZE: Record<AnimalId | 'explorer', number> = {
@@ -15,13 +16,10 @@ export class TrailsScene extends RoundScene<CoreTrailsWorld> {
   protected readonly mode = 'trails';
   protected readonly layout = 'dpad';
   private dots = new Map<string, Phaser.GameObjects.Image>();
+  private bushes = new Map<string, Phaser.GameObjects.Image>();
 
   constructor() {
     super('trails');
-  }
-
-  protected createWorld(level: number): CoreTrailsWorld {
-    return createTrailsWorld(level);
   }
 
   protected actorSize(id: AnimalId | 'explorer'): number {
@@ -33,7 +31,8 @@ export class TrailsScene extends RoundScene<CoreTrailsWorld> {
     const margin = 30 * T;
     this.add.tileSprite(-margin, -margin, width * T + margin * 2, height * T + margin * 2, 'rock-wall')
       .setOrigin(0).setTileScale(0.5).setTint(0x8a7b70).setDepth(DEPTH.backdrop);
-    this.add.tileSprite(0, 0, width * T, height * T, 'ground').setOrigin(0).setTileScale(0.5).setDepth(DEPTH.ground);
+    this.add.tileSprite(0, 0, width * T, height * T, groundKey(this.world.park))
+      .setOrigin(0).setTileScale(0.5).setDepth(DEPTH.ground);
 
     const edges = this.add.graphics().setDepth(DEPTH.walls + 0.5);
     const open = (x: number, y: number): boolean =>
@@ -55,11 +54,18 @@ export class TrailsScene extends RoundScene<CoreTrailsWorld> {
     for (const key of grass) {
       const [x, y] = key.split(',').map(Number) as [number, number];
       edges.fillStyle(COLOR.green, 0.6).fillRect(x * T, y * T, T, T);
-      this.add.image((x + 0.5) * T, (y + 0.45) * T, 'tall-grass').setDisplaySize(T, T * 0.9).setDepth(DEPTH.dots);
+      const tuft = grassKey(x, y);
+      this.add.image((x + 0.5) * T, (y + 0.45) * T, tuft).setDisplaySize(T, T * 0.9).setDepth(DEPTH.dots);
       // The front row passes over the legs of anyone standing in the tile.
-      this.add.image((x + 0.5) * T, (y + 1.04) * T, 'tall-grass').setOrigin(0.5, 1)
+      this.add.image((x + 0.5) * T, (y + 1.04) * T, tuft).setOrigin(0.5, 1)
         .setDisplaySize(T * 1.04, T * 0.75).setDepth(sortDepth((y + 1) * T));
     }
+
+    this.bushes = new Map([...this.world.bushes].map((key) => {
+      const [x, y] = key.split(',').map(Number) as [number, number];
+      return [key, this.add.image((x + 0.5) * T, (y + 0.92) * T, 'bush').setOrigin(0.5, 0.86)
+        .setDisplaySize(T * 1.2, T * 1.2).setDepth(sortDepth((y + 0.92) * T))];
+    }));
 
     this.dots = new Map([...dots].map((key) => {
       const [x, y] = key.split(',').map(Number) as [number, number];
@@ -74,6 +80,14 @@ export class TrailsScene extends RoundScene<CoreTrailsWorld> {
     if (dir) this.world.queueDir(dir);
   }
 
+  protected override onEvent(e: GameEvent): void {
+    if (e.type !== 'bushCrushed') return;
+    const key = `${Math.floor(e.x)},${Math.floor(e.y)}`;
+    this.bushes.get(key)?.destroy();
+    this.bushes.delete(key);
+    this.add.image(e.x * T, e.y * T, 'stump').setDisplaySize(T, T).setDepth(DEPTH.dots);
+  }
+
   protected syncScenery(): void {
     if (this.dots.size === this.world.dots.size) return;
     for (const [key, image] of this.dots) {
@@ -85,7 +99,8 @@ export class TrailsScene extends RoundScene<CoreTrailsWorld> {
 
   protected framing(cssW: number, cssH: number): { tile: number; focus: Vec; ease: number } {
     const { width, height, explorer } = this.world;
-    const tile = Math.min(72, Math.max(Math.min(cssW / width, cssH / height), Math.min(cssW / width, MIN_TILE)));
+    const rows = height + this.headroom;
+    const tile = Math.min(72, Math.max(Math.min(cssW / width, cssH / rows), Math.min(cssW / width, MIN_TILE)));
     return { tile, focus: explorer, ease: 140 };
   }
 }

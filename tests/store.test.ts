@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createStore, parseSave, SAVE_KEY } from '../src/ui/store';
+import { isNickname } from '../src/online/names';
+import { createStore, parseSave, SAVE_KEY, unlockedParks } from '../src/ui/store';
 import type { PhotoResult } from '../src/shared/types';
 
 function memory(initial?: string) {
@@ -12,7 +13,10 @@ function memory(initial?: string) {
 const photo = (score: number, rating: PhotoResult['rating'] = 'good'): PhotoResult => ({
   animal: 'lion', rating, score, distance: 2, mood: 'roaming', facingCamera: false,
 });
-const fresh = { version: 1, bestScore: { trails: 0, park: 0 }, album: {}, muted: false };
+const fresh = {
+  version: 1, bestScore: { trails: 0, park: 0 }, album: {}, muted: false,
+  speed: 1, night: false, park: 'savanna', wins: [], nickname: null, daily: null,
+};
 
 describe('save store', () => {
   it('starts empty', () => {
@@ -26,7 +30,7 @@ describe('save store', () => {
     a.recordScore('park', 900);
     a.setMuted(true);
     expect(createStore(storage).get()).toEqual({
-      version: 1,
+      ...fresh,
       bestScore: { trails: 0, park: 900 },
       album: { lion: { rating: 'great', score: 300 } },
       muted: true,
@@ -76,5 +80,69 @@ describe('save store', () => {
       expect(store.recordScore('trails', 10)).toBe(true);
       expect(store.get().bestScore.trails).toBe(10);
     }
+  });
+});
+
+describe('saves from the first release', () => {
+  /** Exactly what the released game wrote to localStorage. */
+  const released = JSON.stringify({
+    version: 1,
+    bestScore: { trails: 2310, park: 4120 },
+    album: { lion: { rating: 'cover', score: 1980 }, rhino: { rating: 'good', score: 420 } },
+    muted: true,
+  });
+
+  it('keeps the album and best scores, through later writes too', () => {
+    const storage = memory(released);
+    const store = createStore(storage);
+    store.setSpeed(0.8);
+    store.recordWin('savanna');
+    store.startDaily('2026-12-27');
+    store.nickname();
+    store.recordPhoto(photo(50, 'blurry'));
+    const saved = createStore(storage).get();
+    expect(saved.bestScore).toEqual({ trails: 2310, park: 4120 });
+    expect(saved.album).toEqual({ lion: { rating: 'cover', score: 1980 }, rhino: { rating: 'good', score: 420 } });
+    expect(saved.muted).toBe(true);
+    expect(saved.version).toBe(1);
+  });
+
+  it('keeps the best rating even when a combo shot outscores it', () => {
+    const store = createStore(memory(released));
+    store.recordPhoto(photo(5000, 'good'));
+    expect(store.get().album.lion).toEqual({ rating: 'cover', score: 5000 });
+  });
+});
+
+describe('unlocks, nickname and daily try', () => {
+  it('opens one park per win, in order', () => {
+    const store = createStore(memory());
+    store.setPark('mara');
+    expect(store.get().park).toBe('savanna');
+    expect(store.recordWin('savanna')).toBe('mara');
+    expect(store.recordWin('savanna')).toBeNull();
+    store.setPark('mara');
+    expect(store.get().park).toBe('mara');
+    expect(store.recordWin('mara')).toBe('amboseli');
+    expect(unlockedParks(store.get().wins)).toEqual(['savanna', 'mara', 'amboseli']);
+  });
+
+  it('generates a nickname once and can reroll it', () => {
+    const storage = memory();
+    const name = createStore(storage).nickname();
+    expect(isNickname(name)).toBe(true);
+    expect(createStore(storage).nickname()).toBe(name);
+    const store = createStore(storage);
+    expect(store.rerollNickname()).toBe(store.nickname());
+  });
+
+  it('records one daily score only', () => {
+    const storage = memory();
+    const store = createStore(storage);
+    store.startDaily('2026-12-27');
+    expect(createStore(storage).get().daily).toEqual({ date: '2026-12-27', score: null });
+    store.finishDaily('2026-12-27', 900);
+    store.finishDaily('2026-12-27', 5000);
+    expect(store.get().daily).toEqual({ date: '2026-12-27', score: 900 });
   });
 });

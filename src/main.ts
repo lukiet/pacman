@@ -6,7 +6,8 @@ import { dpr } from './scenes/common';
 import { ParkScene } from './scenes/park';
 import type { RoundData, Services } from './scenes/round';
 import { TrailsScene } from './scenes/trails';
-import type { Mode, RoundResult } from './shared/services';
+import { createLeaderboard } from './online';
+import type { RoundConfig, RoundResult } from './shared/services';
 import { createInput, createStore, createUi } from './ui';
 
 const parent = document.getElementById('game')!;
@@ -48,16 +49,17 @@ function watchSize(game: Phaser.Game): void {
 }
 
 /** Runs one round; the scene stays on screen behind the results until the caller stops it. */
-function playRound(game: Phaser.Game, mode: Mode, level: number): Promise<RoundResult | null> {
+function playRound(game: Phaser.Game, config: RoundConfig, level: number): Promise<RoundResult | null> {
   return new Promise((done) => {
-    game.scene.start(mode, { level, done } satisfies RoundData);
+    game.scene.start(config.mode, { level, config, done } satisfies RoundData);
   });
 }
 
 async function main(): Promise<void> {
   const store = createStore();
   const sound = createSound();
-  const services: Services = { store, sound, input: createInput(root), ui: createUi(root, store, sound) };
+  const ui = createUi(root, store, sound, createLeaderboard());
+  const services: Services = { store, sound, input: createInput(root), ui };
   const game = await boot();
   game.registry.set('services', services);
   game.scene.stop('boot');
@@ -65,17 +67,19 @@ async function main(): Promise<void> {
   if (import.meta.env.DEV) Object.assign(window, { safari: game });
 
   for (;;) {
-    const mode = await services.ui.showMenu();
-    let level = 1;
+    let config = await services.ui.showMenu();
+    let level = config.daily?.level ?? 1;
     for (;;) {
-      const result = await playRound(game, mode, level);
+      const result = await playRound(game, config, level);
       const choice = result ? await services.ui.showResults(result) : 'menu';
-      game.scene.stop(mode);
+      game.scene.stop(config.mode);
       // Let Phaser shut the scene down before it can be started again.
       await new Promise((next) => game.events.once(Phaser.Core.Events.POST_STEP, next));
       if (choice === 'menu') break;
+      // A daily safari has one scored try; playing it again is practice.
+      if (config.daily) config = { ...config, scored: false };
       // The trails offer "Next safari"; in the park a win makes "One more safari" harder.
-      if (choice === 'next' || (mode === 'park' && result?.won)) level += 1;
+      else if (choice === 'next' || (config.mode === 'park' && result?.won)) level += 1;
     }
   }
 }

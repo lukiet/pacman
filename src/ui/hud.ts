@@ -16,6 +16,8 @@ export function createHud(root: HTMLElement) {
   const fill = el('span', 'sf-timefill');
   const bar = el('div', 'sf-time', fill, sun);
   bar.setAttribute('role', 'timer');
+  const task = el('span', 'sf-task');
+  const fruit = el('b');
   const targets = el('ul', 'sf-targets');
   targets.setAttribute('aria-label', 'Animals to photograph');
   const pause = el('button', 'sf-hudpause', '❚❚');
@@ -30,7 +32,8 @@ export function createHud(root: HTMLElement) {
     el('div', 'sf-hudrow', el('span', 'sf-stat', 'Score ', score), bar, seconds, pause),
     el('div', 'sf-hudrow',
       targets, level,
-      el('span', 'sf-stat', 'Film ', film), lives));
+      el('span', 'sf-stat', 'Film ', film), lives),
+    el('div', 'sf-missionrow', task, el('span', 'sf-stat sf-fruitstat', 'Fruit (F) ', fruit)));
   hud.hidden = true;
   root.append(hud);
 
@@ -52,6 +55,20 @@ export function createHud(root: HTMLElement) {
       if (changed('score', `${data.score}`)) score.textContent = `${data.score}`;
       if (changed('film', `${data.filmLeft}`)) film.textContent = `${data.filmLeft}`;
       if (changed('level', `${data.level}`)) level.textContent = `Lv ${data.level}`;
+      if (changed('fruit', `${data.fruitLeft}`)) {
+        fruit.textContent = `${data.fruitLeft}`;
+        // The touch button lives with the other controls.
+        const button = root.querySelector<HTMLElement>('.sf-fruit');
+        button?.classList.toggle('sf-empty-fruit', data.fruitLeft === 0);
+        const count = button?.querySelector('.sf-fruitcount');
+        if (count) count.textContent = `${data.fruitLeft}`;
+      }
+      const m = data.mission;
+      if (changed('mission', m ? `${m.id}|${m.status}` : '')) {
+        task.className = `sf-task sf-task-${m?.status ?? 'open'}`;
+        const mark = m?.status === 'done' ? '✓ Done: ' : m?.status === 'failed' ? '✗ Missed: ' : '★ ';
+        task.textContent = m ? `${mark}${m.text} (+${m.bonus})` : '';
+      }
       if (changed('lives', `${data.lives}`)) {
         lives.textContent = '♥'.repeat(Math.max(0, data.lives)) || '♡';
         lives.setAttribute('aria-label', `${data.lives} lives`);

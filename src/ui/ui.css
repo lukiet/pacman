@@ -11,7 +11,7 @@
   --sf-bottom: 0px;
   --sf-side: 0px;
 }
-:root.sf-has-hud { --sf-top: calc(100px + env(safe-area-inset-top, 0px)); }
+:root.sf-has-hud { --sf-top: calc(124px + env(safe-area-inset-top, 0px)); }
 :root.sf-has-controls { --sf-bottom: calc(184px + env(safe-area-inset-bottom, 0px)); }
 @media (orientation: landscape) and (max-height: 540px) {
   :root.sf-has-controls { --sf-bottom: 0px; --sf-side: calc(176px + env(safe-area-inset-left, 0px)); }
@@ -78,8 +78,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sf-ink
 
 /* Short landscape screens: one HUD row to leave the board some height. */
 @media (orientation: landscape) and (max-height: 540px) {
-  :root.sf-has-hud { --sf-top: calc(52px + env(safe-area-inset-top, 0px)); }
-  .sf-hud { flex-direction: row; max-width: none; gap: 12px; }
+  :root.sf-has-hud { --sf-top: calc(78px + env(safe-area-inset-top, 0px)); }
+  .sf-hud { flex-direction: row; flex-wrap: wrap; max-width: none; gap: 2px 12px; }
+  .sf-missionrow { flex-basis: 100%; }
   .sf-hudrow:first-child { flex: 1; }
   .sf-targets { flex: none; }
 }
@@ -239,6 +240,57 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sf-ink
   .sf-btn:active, .sf-shutter.sf-on { transform: none; }
 }
 
+/* ---- mission and fruit ---- */
+.sf-missionrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; }
+.sf-task { font-size: 13px; font-weight: bold; color: #ffd45c; line-height: 1.2; }
+#ui .sf-task-done { color: #c6e07a; }
+#ui .sf-task-failed { color: #c9b8a6; text-decoration: line-through; }
+.sf-fruitstat { font-size: 13px; }
+@media (pointer: coarse) { .sf-fruitstat { display: none; } }
+.sf-controls .sf-fruit {
+  right: 118px; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); width: 64px; height: 64px; padding: 0;
+  border-radius: 50%; background: var(--sf-cream); border: 4px solid var(--sf-ink);
+  display: grid; place-items: center; touch-action: none;
+}
+.sf-fruit img { width: 40px; height: 40px; pointer-events: none; }
+.sf-fruitcount {
+  position: absolute; right: -6px; top: -6px; min-width: 22px; height: 22px; border-radius: 11px;
+  background: var(--sf-ink); color: var(--sf-cream); font-size: 14px; line-height: 22px;
+}
+.sf-fruit.sf-on { transform: scale(0.93); }
+.sf-fruit.sf-empty-fruit { opacity: 0.45; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .sf-controls .sf-fruit { right: 36px; bottom: 156px; }
+}
+
+/* ---- menu pages ---- */
+.sf-parks { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.sf-btn.sf-chip { min-height: 40px; padding: 4px 10px; background: #f4dfae; font-size: 14px !important; }
+.sf-btn.sf-chip.sf-selected { background: var(--sf-green); color: var(--sf-cream); }
+.sf-btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+.sf-btn.sf-chip:disabled::before { content: "🔒 "; }
+.sf-parknote { font-size: 12px; line-height: 1.3; }
+.sf-page-home { gap: 8px; }
+.sf-page-home .sf-explorer { height: 72px; }
+.sf-page-home .sf-btn { min-height: 42px; padding-top: 4px; padding-bottom: 4px; }
+.sf-btn.sf-daily { background: var(--sf-sky); }
+.sf-small-print { font-size: 13px; }
+.sf-dailyinfo { font-weight: bold; color: var(--sf-green); }
+.sf-speeds .sf-btn { padding: 4px 2px; }
+.sf-fact { margin-top: 3px !important; }
+.sf-nextfact { font-style: italic; opacity: 0.75; margin-top: 3px !important; }
+#ui .sf-board { margin: 0; padding: 0 0 0 28px; text-align: left; }
+.sf-board li { padding: 3px 6px; border-bottom: 1px solid #e5cf9b; }
+.sf-board li span { display: inline-block; min-width: 70%; }
+.sf-board li b { float: right; }
+.sf-board .sf-me { background: #cdd79c; font-weight: bold; }
+.sf-ownbest { display: block; margin-top: 6px; font-weight: bold; }
+.sf-where, .sf-rank { font-size: 13px; }
+.sf-result-mission { font-size: 14px; font-weight: bold; }
+#ui .sf-result-mission.sf-task-done { color: var(--sf-green); }
+#ui .sf-result-mission.sf-task-open, #ui .sf-result-mission.sf-task-failed { color: var(--sf-earth); text-decoration: none; }
+.sf-unlocked { font-weight: bold; background: var(--sf-ochre); border-radius: 8px; padding: 4px; }
+
 /* ---- in-game hints ---- */
 .sf-tip {
   position: absolute; z-index: 2; left: 50%; top: calc(var(--sf-top) + 8px); transform: translateX(-50%);
@@ -246,5 +298,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sf-ink
   text-align: center; font-weight: bold; background: var(--sf-cream); border: 3px solid var(--sf-ink);
   border-radius: 14px; font-size: 14px;
 }
+.sf-tip-good { background: #cdd79c; }
+.sf-tip-bad { background: #ffd0b0; }
 .sf-shutter.sf-ready { box-shadow: 0 0 0 6px #ffd45c, 0 0 18px 8px rgba(255, 212, 92, 0.7); }
 #game canvas { display: block; }
