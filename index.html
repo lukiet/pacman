@@ -1,39 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Safari Adventure</title>
-    <link rel="stylesheet" href="pacman.css">
-    <script src="pacman.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Safari Adventure: Snap the Big Five</title>
 </head>
 <body>
-    
-    <div class="game-container">
-        <h1>Safari Adventure</h1>
-        <canvas id="board"></canvas>
-        
-        <!-- Mobile Controls -->
-        <div class="mobile-controls">
-            <div class="controls-row">
-                <button id="upBtn" class="control-btn up-btn">↑</button>
-            </div>
-            <div class="controls-row">
-                <button id="leftBtn" class="control-btn left-btn">←</button>
-                <div class="center-space"></div>
-                <button id="rightBtn" class="control-btn right-btn">→</button>
-            </div>
-            <div class="controls-row">
-                <button id="downBtn" class="control-btn down-btn">↓</button>
-            </div>
-        </div>
-        
-        <!-- Instructions -->
-        <div class="instructions">
-            <p class="desktop-only">Use arrow keys or WASZ keys to move</p>
-            <p class="mobile-only">Tap the buttons to move</p>
-            <p>Collect all dots and avoid ghosts!</p>
-        </div>
-    </div>
+  <div id="game"></div>
+  <div id="ui"></div>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
