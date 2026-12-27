@@ -53,6 +53,7 @@ root or a sub-folder. Serve it over HTTP(S); opening `index.html` straight from 
 | `src/core` | Game rules: pure TypeScript, tested in `tests/` |
 | `src/scenes`, `src/main.ts` | Phaser rendering and the game flow |
 | `src/ui` | Menus, HUD, input and saving |
+| `src/online`, `api` | Optional online leaderboard: client and Vercel function. See `docs/leaderboard.md` |
 | `src/art`, `src/audio` | Cartoon art drawn in code and synthesised sound |
 | `src/shared` | Types the folders agree on |
 | `legacy/` | The first version, kept for reference. Not built |
