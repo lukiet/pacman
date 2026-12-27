@@ -71,4 +71,71 @@ export const SFX: Record<SfxName, (out: Out) => void> = {
     noise(o, { filter: ['bandpass', 750, 1.2], sweepTo: 300, delay: 0.3, dur: 0.26, gain: 0.8, attack: 0.03 });
     tone(o, { type: 'triangle', freq: [520, 940, 610], delay: 0.66, dur: 0.45, gain: 0.2, attack: 0.04, vibrato: [18, 35] });
   },
+
+  // a light whoosh as the fruit leaves the hand
+  throw: (o) => {
+    noise(o, { filter: ['bandpass', 500, 2], sweepTo: 2600, dur: 0.24, gain: 1.1, attack: 0.09 });
+    tone(o, { freq: [260, 520], dur: 0.16, gain: 0.07, attack: 0.04 });
+  },
+  // three wet, happy chomps
+  munch: (o) => {
+    [0, 0.19, 0.37].forEach((delay) => {
+      noise(o, { filter: ['bandpass', 1300, 1.2], sweepTo: 450, delay, dur: 0.1, gain: 0.5, attack: 0.004 });
+      tone(o, { type: 'triangle', freq: [190, 90], delay, dur: 0.1, gain: 0.25, attack: 0.004 });
+    });
+  },
+  // branches snapping under a very heavy foot
+  crunch: (o) => {
+    tone(o, { freq: [110, 45], dur: 0.3, gain: 0.45 });
+    noise(o, { filter: ['lowpass', 900], dur: 0.3, gain: 0.35 });
+    [0, 0.045, 0.1, 0.13, 0.21, 0.3].forEach((delay, i) =>
+      noise(o, { filter: ['highpass', 1500 + (i % 3) * 700], delay, dur: 0.035, gain: 0.4, attack: 0.001 }),
+    );
+  },
+  // quick climbing sparkle
+  combo: (o) => {
+    notes(o, [659, 880, 1109, 1319], 0.06, 0.12, 0.2, 'triangle');
+    tone(o, { freq: [2637, 2794], delay: 0.24, dur: 0.3, gain: 0.07, vibrato: [18, 60] });
+  },
+  // two-note fanfare ending in a bell
+  mission: (o) => {
+    notes(o, [523, 523, 523], 0.09, 0.08, 0.1, 'square');
+    tone(o, { type: 'triangle', freq: 784, delay: 0.28, dur: 0.6, gain: 0.2, hold: 0.35 });
+    tone(o, { freq: 1568, delay: 0.28, dur: 0.9, gain: 0.09 });
+    tone(o, { freq: 2349, delay: 0.28, dur: 0.6, gain: 0.04 });
+  },
+  // a flock taking off: many soft wingbeats, thinning as they leave
+  flap: (o) => {
+    for (let i = 0; i < 12; i++) {
+      const delay = i * 0.085 + (i % 3) * 0.022;
+      noise(o, { filter: ['bandpass', 650 + (i % 4) * 170, 1.4], sweepTo: 320, delay, dur: 0.09, gain: 1.2 - i * 0.07, attack: 0.025 });
+    }
+  },
+  // plunge, spray, then a few drops
+  splash: (o) => {
+    tone(o, { freq: [240, 70], dur: 0.16, gain: 0.3 });
+    noise(o, { filter: ['lowpass', 3500], sweepTo: 500, dur: 0.5, gain: 0.45, attack: 0.012 });
+    noise(o, { filter: ['highpass', 3000], delay: 0.04, dur: 0.35, gain: 0.18, attack: 0.05 });
+    [[0.27, 700], [0.38, 950], [0.52, 820]].forEach(([delay, freq]) =>
+      tone(o, { freq: [freq, freq * 1.8], delay, dur: 0.06, gain: 0.09 }),
+    );
+  },
+  // one long gust, for the start of a dust storm
+  wind: (o) => {
+    noise(o, { filter: ['bandpass', 260, 1.8], sweepTo: 900, dur: 2.6, gain: 1.3, attack: 1.1, hold: 0.6 });
+    noise(o, { filter: ['bandpass', 1100, 7], sweepTo: 650, delay: 0.5, dur: 2.1, gain: 0.4, attack: 0.8, hold: 0.6 });
+  },
+  // many hooves swelling and fading, with wildebeest grunting "gnu"
+  herd: (o) => {
+    noise(o, { filter: ['lowpass', 170], dur: 2.4, gain: 0.6, attack: 0.7, hold: 0.6 });
+    for (let i = 0; i < 28; i++) {
+      const delay = i * 0.075 + ((i * 7) % 5) * 0.016;
+      const gain = 0.08 + 0.3 * Math.sin((Math.PI * (i + 1)) / 29);
+      tone(o, { freq: [120 + ((i * 3) % 4) * 18, 55], delay, dur: 0.09, gain, attack: 0.003 });
+      noise(o, { filter: ['lowpass', 800], delay, dur: 0.045, gain: gain * 0.6, attack: 0.002 });
+    }
+    [[0.35, 170], [0.95, 205], [1.45, 155]].forEach(([delay, freq]) =>
+      tone(o, { type: 'sawtooth', freq: [freq, freq * 1.15, freq * 0.8], delay, dur: 0.3, gain: 0.16, attack: 0.05, filter: ['bandpass', 600, 2.5] }),
+    );
+  },
 };
