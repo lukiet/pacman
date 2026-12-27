@@ -36,3 +36,15 @@ export function segmentHitsCircle(a: Vec, b: Vec, c: Vec, radius: number): boole
   const t = len2 > 0 ? clamp(((c.x - a.x) * dx + (c.y - a.y) * dy) / len2, 0, 1) : 0;
   return Math.hypot(a.x + dx * t - c.x, a.y + dy * t - c.y) < radius;
 }
+
+/** Small seeded generator (mulberry32): the same seed always gives the same stream. */
+export function createRng(seed: number): Rng {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

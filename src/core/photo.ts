@@ -17,7 +17,7 @@ export function evaluateShot(shot: Shot): PhotoResult {
   const seen = Math.max(0, shot.distance - ANIMAL[shot.animal].size);
   const closeness = clamp((PHOTO.range - seen) / (PHOTO.range - PHOTO.closeDistance), 0, 1);
   const centring = clamp(1 - shot.offCentre / PHOTO.halfAngle, 0, 1);
-  const special = shot.mood === 'resting' || shot.mood === 'charging';
+  const special = shot.mood !== 'roaming' && shot.mood !== 'alert';
   const quality =
     PHOTO.closeWeight * closeness +
     PHOTO.centreWeight * centring +
@@ -26,7 +26,8 @@ export function evaluateShot(shot: Shot): PhotoResult {
 
   let rating: Rating = 'good';
   if (closeness < PHOTO.blurryCloseness) rating = 'blurry';
-  else if (quality >= PHOTO.coverQuality && closeness >= PHOTO.coverCloseness) rating = 'cover';
+  // A cover needs the animal's face.
+  else if (shot.facingCamera && quality >= PHOTO.coverQuality && closeness >= PHOTO.coverCloseness) rating = 'cover';
   else if (quality >= PHOTO.greatQuality) rating = 'great';
 
   const raw =
