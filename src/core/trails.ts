@@ -31,6 +31,8 @@ export class Trails extends World implements CoreTrailsWorld {
   readonly dots = new Set<string>();
   private dir: Dir | null = null;
   private queued: Dir | null = null;
+  /** The way the explorer last walked, to finish the tile after a stop. */
+  private heading: Dir | null = null;
   private readonly headings = new Map<Animal, Dir | null>();
   private readonly open: Vec[] = [];
 
@@ -118,11 +120,15 @@ export class Trails extends World implements CoreTrailsWorld {
     if (q && this.dir) {
       if (q === OPPOSITE[this.dir]) this.dir = q;
       else if (q !== this.dir) this.cutCorner(q, this.dir);
+    } else if (q && !isCentred(e) && this.heading) {
+      // Stopped between two tiles: turn straight back, or walk on to the next junction.
+      this.dir = q === OPPOSITE[this.heading] ? q : this.heading;
     }
     this.dir = this.travel(e, (EXPLORER.trailsSpeed * dt) / 1000, this.dir, (dir) => {
       if (this.queued && this.canGo(e, this.queued)) return this.queued;
       return dir && this.canGo(e, dir) ? dir : null;
     });
+    if (this.dir) this.heading = this.dir;
     e.moving = distance(before, e) > EPS;
     // Standing against a wall, a blocked press still turns the camera.
     const look = this.dir ?? this.queued;
