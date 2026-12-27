@@ -1,9 +1,9 @@
 /** Part 1: maze trails. All actors travel along the centre lines of walkable tiles. */
 import type { Dir, TrailsWorld, Vec } from '../shared/types';
-import { EXPLORER, ROUND, SPAWN } from './config';
+import { EXPLORER, FRUIT, PARKS, ROUND, SPAWN } from './config';
 import { distance, pick, toward, type Rng } from './math';
 import { TRAIL_MAPS } from './maps';
-import { World, type Animal, type CoreWorld } from './world';
+import { World, type Animal, type CoreWorld, type RoundOptions } from './world';
 
 const STEP: Record<Dir, Vec> = {
   up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
@@ -29,6 +29,7 @@ export class Trails extends World implements CoreTrailsWorld {
   readonly walls = new Set<string>();
   readonly grass = new Set<string>();
   readonly dots = new Set<string>();
+  readonly bushes = new Set<string>();
   private dir: Dir | null = null;
   private queued: Dir | null = null;
   /** The way the explorer last walked, to finish the tile after a stop. */
@@ -36,8 +37,8 @@ export class Trails extends World implements CoreTrailsWorld {
   private readonly headings = new Map<Animal, Dir | null>();
   private readonly open: Vec[] = [];
 
-  constructor(level: number, rng: Rng) {
-    super(level, rng);
+  constructor(level: number, rng: Rng, options?: RoundOptions) {
+    super(level, rng, options);
     const map = TRAIL_MAPS[(this.level - 1) % TRAIL_MAPS.length]!;
     this.width = map[0]!.length;
     this.height = map.length;
@@ -47,6 +48,10 @@ export class Trails extends World implements CoreTrailsWorld {
         const key = `${x},${y}`;
         if (c === '#') {
           this.walls.add(key);
+          return;
+        }
+        if (c === 'B') {
+          this.bushes.add(key);
           return;
         }
         this.open.push({ x: x + 0.5, y: y + 0.5 });
@@ -61,12 +66,21 @@ export class Trails extends World implements CoreTrailsWorld {
     this.explorer.x = start.x;
     this.explorer.y = start.y;
 
-    for (const id of this.targets) {
+    const theme = PARKS[this.park];
+    for (const id of [...this.targets, ...theme.residents]) {
       const far = this.open.filter((t) => distance(t, start) >= SPAWN.trailsMinDistance);
       const spaced = far.filter((t) => this.animals.every((a) => distance(a, t) >= SPAWN.animalSpacing));
       const at = pick(this.rng, spaced.length ? spaced : far);
       const dir = pick(this.rng, this.exits(at));
       this.headings.set(this.addAnimal(id, at, STEP[dir]), dir);
+    }
+
+    if (theme.flocks) {
+      const spots = this.open.filter((t) => distance(t, start) >= 5);
+      for (let i = 0; i < theme.flocks && spots.length; i++) {
+        const at = spots.splice(spots.indexOf(pick(this.rng, spots)), 1)[0]!;
+        this.flocks.push({ x: at.x, y: at.y, radius: 0.5, airborne: false, ms: 0 });
+      }
     }
   }
 
@@ -80,7 +94,27 @@ export class Trails extends World implements CoreTrailsWorld {
   }
 
   private isOpen(x: number, y: number): boolean {
-    return x >= 0 && y >= 0 && x < this.width && y < this.height && !this.walls.has(`${x},${y}`);
+    const key = `${x},${y}`;
+    return x >= 0 && y >= 0 && x < this.width && y < this.height && !this.walls.has(key) && !this.bushes.has(key);
+  }
+
+  protected throwTarget(): Vec {
+    const e = this.explorer;
+    const sx = Math.round(e.facing.x);
+    const sy = Math.round(e.facing.y);
+    let x = Math.floor(e.x);
+    let y = Math.floor(e.y);
+    for (let i = 0; i < Math.floor(FRUIT.distance) && this.isOpen(x + sx, y + sy); i++) {
+      x += sx;
+      y += sy;
+    }
+    return { x: x + 0.5, y: y + 0.5 };
+  }
+
+  protected approach(a: Animal, at: Vec, speed: number, dt: number): boolean {
+    const there = () => isCentred(a) && distance(a, at) < 0.1;
+    if (!there()) this.walk(a, speed, dt, () => this.pathTo(a, at));
+    return there();
   }
 
   private canGo(from: Vec, dir: Dir): boolean {
@@ -166,7 +200,7 @@ export class Trails extends World implements CoreTrailsWorld {
     for (let i = 1; i < n; i++) {
       const x = Math.floor(a.x + ((b.x - a.x) * i) / n);
       const y = Math.floor(a.y + ((b.y - a.y) * i) / n);
-      if (this.walls.has(`${x},${y}`)) return false;
+      if (this.walls.has(`${x},${y}`) || this.bushes.has(`${x},${y}`)) return false;
     }
     return true;
   }
@@ -183,7 +217,24 @@ export class Trails extends World implements CoreTrailsWorld {
     return pick(this.rng, onward.length ? onward : exits);
   }
 
+  /** An elephant goes through any bush beside it, which opens that trail for good. */
+  private crush(a: Animal): Dir | null {
+    for (const d of DIRS) {
+      const x = Math.floor(a.x) + STEP[d].x;
+      const y = Math.floor(a.y) + STEP[d].y;
+      if (!this.bushes.delete(`${x},${y}`)) continue;
+      this.open.push({ x: x + 0.5, y: y + 0.5 });
+      this.events.push({ type: 'bushCrushed', x: x + 0.5, y: y + 0.5 });
+      return d;
+    }
+    return null;
+  }
+
   protected roam(a: Animal, speed: number, dt: number): void {
+    if (a.id === 'elephant') {
+      this.walk(a, speed, dt, (dir) => this.crush(a) ?? this.wander(a, dir));
+      return;
+    }
     this.walk(a, speed, dt, (dir) => this.wander(a, dir));
   }
 
@@ -218,21 +269,21 @@ export class Trails extends World implements CoreTrailsWorld {
       return !hitWall;
     }
     const sameTile = Math.floor(a.x) === Math.floor(this.explorer.x) && Math.floor(a.y) === Math.floor(this.explorer.y);
-    this.walk(a, speed, dt, (dir) => this.pathToExplorer(a) ?? (sameTile ? null : this.wander(a, dir)));
+    this.walk(a, speed, dt, (dir) => this.pathTo(a, this.explorer) ?? (sameTile ? null : this.wander(a, dir)));
     return true;
   }
 
-  /** First step of the shortest trail from the animal to the explorer. */
-  private pathToExplorer(a: Animal): Dir | null {
+  /** First step of the shortest trail from the animal to a point. */
+  private pathTo(a: Animal, to: Vec): Dir | null {
     const sx = Math.floor(a.x);
     const sy = Math.floor(a.y);
-    const goal = Math.floor(this.explorer.y) * this.width + Math.floor(this.explorer.x);
+    const goal = Math.floor(to.y) * this.width + Math.floor(to.x);
     const start = sy * this.width + sx;
     if (goal === start) {
       // Same tile: close the remaining gap along an open trail.
-      const e = this.explorer;
-      const dx = e.x - a.x;
-      const dy = e.y - a.y;
+      const dx = to.x - a.x;
+      const dy = to.y - a.y;
+      if (Math.hypot(dx, dy) < EPS) return null;
       const d: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
       return this.canGo(a, d) ? d : null;
     }

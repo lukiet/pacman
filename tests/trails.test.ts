@@ -14,7 +14,8 @@ describe('maps', () => {
     for (const row of map) expect(row[0]! + row[14]!).toBe('##');
     expect(map.join('').split('P')).toHaveLength(2);
 
-    const open = (x: number, y: number) => map[y]![x] !== '#';
+    // Bushes count as closed: the map must be complete without an elephant.
+    const open = (x: number, y: number) => map[y]![x] !== '#' && map[y]![x] !== 'B';
     const cells: [number, number][] = [];
     map.forEach((r, y) => [...r].forEach((_c, x) => open(x, y) && cells.push([x, y])));
     const seen = new Set([cells[0]!.join()]);

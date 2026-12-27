@@ -1,7 +1,7 @@
 import type { AnimalId, Vec } from '../src/shared/types';
 import { Park } from '../src/core/park';
 import { Trails } from '../src/core/trails';
-import type { Animal } from '../src/core/world';
+import type { Animal, RoundOptions } from '../src/core/world';
 
 export function rng(seed: number): () => number {
   let s = seed >>> 0;
@@ -24,8 +24,8 @@ export function put(actor: Vec, x: number, y: number): void {
 export const animal = (w: Trails | Park, id: AnimalId): Animal => w.animals.find((a) => a.id === id)!;
 
 /** An open, prop-free park for exact scenarios. */
-export function emptyPark(level = 1, seed = 1): Park {
-  const w = new Park(level, rng(seed));
+export function emptyPark(level = 1, seed = 1, options?: RoundOptions): Park {
+  const w = new Park(level, rng(seed), options);
   w.props.length = 0;
   (w as unknown as { solids: unknown[] }).solids.length = 0;
   return w;
@@ -41,4 +41,5 @@ export function pose(a: Animal, at: Vec, facing: Vec = { x: 0, y: 1 }): void {
   a.calmMs = 0;
   a.phaseMs = 1e9;
   a.hideMs = 1e9;
+  a.drinkMs = 0;
 }
