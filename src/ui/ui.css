@@ -100,6 +100,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sf-ink
 .sf-arrow-down { left: 56px; bottom: 0; }
 .sf-arrow-left { left: 0; top: 56px; }
 .sf-arrow-right { right: 0; top: 56px; }
+.sf-halt { left: 56px; top: 56px; font-size: 16px; }
 .sf-stick {
   left: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); width: 136px; height: 136px;
   border-radius: 50%; background: rgba(255, 244, 220, 0.25); border: 3px solid var(--sf-cream);

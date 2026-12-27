@@ -100,7 +100,8 @@ export function createUi(root: HTMLElement, store: SaveStore, sound: Sound): Ui 
           el('ul', 'sf-howto',
             el('li', '', 'Photograph every target animal before sunset. Closer scores more.'),
             el('li', '', "Stay out of their sight too long and they charge. Tall grass hides you."),
-            el('li', '', 'Move: arrows, WASD, swipe or thumb. Photo: Space or the big button. Pause: Esc or P.')),
+            el('li', '', 'Move: arrows, WASD, swipe or thumb. Photo: Space or the big button. Pause: Esc or P.'),
+            el('li', '', 'Trails: stand still with X, Shift or the middle button. The rhino only hears movement.')),
           el('div', 'sf-row',
             button(`Album ${Object.keys(album).length}/${ANIMALS.length}`, showAlbum, 'sf-quiet'),
             muteButton())));

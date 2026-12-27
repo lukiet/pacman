@@ -34,6 +34,8 @@ export interface Input {
   /** Held movement (keys or thumb stick), length 0..1. For park mode. */
   vector(): Vec;
   consumeShutter(): boolean;
+  /** Maze mode: the player asked to stand still. */
+  consumeStop(): boolean;
   consumePause(): boolean;
   /** Show on-screen controls on touch devices; 'none' hides them. */
   setLayout(layout: 'dpad' | 'stick' | 'none'): void;

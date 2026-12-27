@@ -69,6 +69,8 @@ export interface TrailsWorld extends WorldBase {
   readonly dots: ReadonlySet<string>;       // "col,row"
   /** Remembered until it can be applied (turn queue). */
   queueDir(dir: Dir): void;
+  /** Stand still (to hide in grass or from the rhino). queueDir moves again. */
+  stop(): void;
 }
 
 export type PropKind = 'grass' | 'rock' | 'tree' | 'bush' | 'water';

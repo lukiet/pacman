@@ -19,6 +19,7 @@ export function createInput(root: HTMLElement): Input {
   let pendingDir: Dir | null = null;
   let shutter = false;
   let pause = false;
+  let stop = false;
   let layout: 'dpad' | 'stick' | 'none' = 'none';
   const keys = new Set<string>();
   let padDir: Dir | null = null;
@@ -37,6 +38,8 @@ export function createInput(root: HTMLElement): Input {
     if (dir) {
       e.preventDefault();
       if (!e.repeat) pendingDir = dir;
+    } else if (e.code === 'KeyX' || e.key === 'Shift') {
+      if (!e.repeat) stop = true;
     } else if (e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) shutter = true;
@@ -109,6 +112,9 @@ export function createInput(root: HTMLElement): Input {
     arrows[dir] = el('span', `sf-arrow sf-arrow-${dir}`, ARROWS[dir]);
     pad.append(arrows[dir]);
   }
+  const halt = el('span', 'sf-arrow sf-halt', '■');
+  halt.title = 'Stand still';
+  pad.append(halt);
   const setPad = (dir: Dir | null): void => {
     if (dir === padDir) return;
     if (padDir) arrows[padDir].classList.remove('sf-on');
@@ -120,8 +126,20 @@ export function createInput(root: HTMLElement): Input {
   };
   track(pad, (e) => {
     const o = offset(pad, e);
-    if (Math.hypot(o.x, o.y) > 0.15) setPad(dominantDir(o.x, o.y));
-  }, () => setPad(null));
+    // The middle button stops; sliding across it between arrows does not.
+    if (Math.max(Math.abs(o.x), Math.abs(o.y)) < 1 / 3) {
+      if (e.type !== 'pointerdown' || blocked()) return;
+      setPad(null);
+      pendingDir = null;
+      stop = true;
+      halt.classList.add('sf-on');
+    } else {
+      setPad(dominantDir(o.x, o.y));
+    }
+  }, () => {
+    halt.classList.remove('sf-on');
+    setPad(null);
+  });
 
   const knob = el('span', 'sf-knob');
   const base = el('div', 'sf-stick', knob);
@@ -186,6 +204,11 @@ export function createInput(root: HTMLElement): Input {
       shutter = false;
       return s;
     },
+    consumeStop() {
+      const s = stop && !blocked();
+      stop = false;
+      return s;
+    },
     consumePause() {
       const p = pause && !blocked();
       pause = false;
@@ -198,6 +221,7 @@ export function createInput(root: HTMLElement): Input {
       setStick(0, 0);
       pendingDir = null;
       shutter = false;
+      stop = false;
       render();
     },
   };
