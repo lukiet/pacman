@@ -55,7 +55,7 @@ Boards are `trails`, `park` and `daily-YYYY-MM-DD` (UTC date, so a new day start
 
 | What | Value |
 |---|---|
-| Score | Whole number from 0 to 30,000 |
+| Score | Whole number from 0 to 100,000 |
 | Kept per board | Best 500 names; 20 are shown |
 | Posts per IP address | 30 per minute |
 | Request body | 256 bytes |

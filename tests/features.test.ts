@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDailyWorld, createParkWorld, createTrailsWorld, dailyChallenge } from '../src/core';
-import { DUST, FRUIT, HERD, MISSIONS, PARKS } from '../src/core/config';
+import { COMBO, DUST, FRUIT, HERD, MISSIONS, NIGHT, PARKS, PHOTO, ROUND } from '../src/core/config';
+import { MAX_SCORE } from '../src/online/boards';
 import { TRAIL_MAPS } from '../src/core/maps';
 import { evaluateShot } from '../src/core/photo';
 import type { Park } from '../src/core/park';
@@ -338,5 +339,17 @@ describe('daily safari', () => {
     };
     expect(play(16)).toBe(play(48));
     expect(play(16)).toBe(play(64));
+  });
+});
+
+describe('leaderboard limit', () => {
+  it('is above the richest possible round', () => {
+    const shot = (PHOTO.baseScore + PHOTO.closeScore + PHOTO.centreScore) *
+      (1 + PHOTO.facingScoreBonus + PHOTO.moodScoreBonus) * PHOTO.ratingScore.cover;
+    // As if every shot were a first photo of its animal at the longest combo.
+    const photos = ROUND.film * shot * COMBO.max * NIGHT.scoreFactor;
+    const mission = Math.max(...Object.values(MISSIONS).map((m) => m.bonus));
+    const dots = Math.max(...TRAIL_MAPS.map((map) => [...map.join('')].filter((c) => c === '.').length));
+    expect(MAX_SCORE).toBeGreaterThanOrEqual(photos + mission + dots * ROUND.dotScore);
   });
 });

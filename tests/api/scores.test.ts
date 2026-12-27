@@ -1,3 +1,4 @@
+import { MAX_SCORE } from '../../src/online/boards.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import handler from '../../api/scores.js';
 
@@ -93,7 +94,7 @@ describe('POST', () => {
       { ...valid, name: 'Swift Gazelle 7' },
       { ...valid, score: -1 },
       { ...valid, score: 1.5 },
-      { ...valid, score: 30_001 },
+      { ...valid, score: MAX_SCORE + 1 },
       { ...valid, score: '900' },
       'not json',
       null,

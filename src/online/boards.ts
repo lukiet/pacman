@@ -8,8 +8,11 @@ export interface Entry {
 
 export const TOP_SIZE = 20;
 
-/** Comfortably above what 10 shots of film and the trail dots can earn. */
-export const MAX_SCORE = 30_000;
+/**
+ * Above the most a round can honestly earn: 10 cover shots at the full night and combo
+ * multipliers, the richest mission and every trail dot (tests/features check this).
+ */
+export const MAX_SCORE = 100_000;
 
 export const isScore = (score: unknown): score is number =>
   typeof score === 'number' && Number.isInteger(score) && score >= 0 && score <= MAX_SCORE;
