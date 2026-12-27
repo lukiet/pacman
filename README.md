@@ -11,7 +11,23 @@ The game has two parts, which share the animals, sounds, photo reveal and album:
 - **Part 2: Open Park.** A savanna wider than the screen, with rocks, trees, waterholes and tall grass.
   Winning and choosing "One more safari" adds the next animal.
 
-A round lasts 90 seconds, with 3 lives and 10 shots of film. Best scores and the album are saved in the browser.
+A round lasts 90 seconds, with 3 lives and 10 shots of film. Best scores, the field journal and settings are
+saved in the browser.
+
+## What is in a safari
+
+- **Five parks**, for both parts. Savanna is open from the start; a win opens the next one.
+  Maasai Mara has a river with stepping stones and a wildebeest herd (Open Park only), Amboseli has dust
+  storms, Tsavo has thick bush and an elephant that flattens it, and Lake Nakuru has flamingos that raise the alarm.
+- **Night**: the camera reaches only as far as your torch, and animals see less. Scores are a little higher.
+- **Fruit**: three per round. An animal that smells one stops to eat it.
+- **Combos**: sharp photos of different animals in a row are worth up to three times as much.
+- **Missions**: one per safari, for bonus points.
+- **Daily Safari**: the same park, map and animals for everyone on each UTC day. Only the first try counts;
+  replays are practice.
+- **Field journal**: up to three true facts per animal, unlocked by better photos.
+- **Leaderboard**: generated nicknames only, never typed names. Optional: see `docs/leaderboard.md`.
+- **Settings**: sound, and game speed from 60% to 100%. Slowed rounds are not sent to the leaderboard.
 
 ## Controls
 
@@ -19,6 +35,7 @@ A round lasts 90 seconds, with 3 lives and 10 shots of film. Best scores and the
 |---|---|---|
 | Move | Arrows or WASD | Trails: d-pad or swipe. Park: thumb stick |
 | Take a photo | Space | Big round button |
+| Throw a fruit | F | Mango button |
 | Stand still (Trails) | X or Shift | Middle of the d-pad |
 | Pause | Esc or P | Pause button |
 

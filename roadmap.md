@@ -177,3 +177,30 @@ Build only this before anything else:
 From Phase 0, the loop, key-press and key-binding fixes still apply. The turn queue, tap speed boost and corridor movement fixes matter only if the maze stays.
 
 **Go on when** players take a second round without being asked.
+
+# Build status
+
+Added 27 December 2026. The plan above is left as written; this records what the game now does.
+
+**Built**
+
+- Phase 0 and 1: the Pac-Man version was replaced (it is kept in `legacy/`), with new cartoon art, sound,
+  screens and HUD.
+- Photo mechanic, alert cones, all five animals, tall grass, throwable fruit, photo album.
+- Parks inspired by Maasai Mara (river crossing and herd, Open Park only), Amboseli (dust storm), Tsavo
+  (bush and elephant) and Lake Nakuru (flamingos), with unlocking.
+- Sunset timer, night with a torch, difficulty curve, combos, missions, high score, daily safari,
+  share card (magazine cover), field journal.
+- Part 2: open map, cover, waterholes, touch joystick, wandering animals, freeze-and-frame photo reveal,
+  ratings, magazine cover, 90-second rounds.
+- Phone controls, adjustable speed, reduced motion, warnings shown with shapes and words.
+- Online leaderboard with generated nicknames (needs a database switched on: `docs/leaderboard.md`).
+
+**Partly built**
+
+- Swahili callouts: the existing ones only.
+
+**Not built**
+
+- Installable and offline (web app manifest and service worker).
+- Anti-cheat for the leaderboard: scores can be faked.

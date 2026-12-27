@@ -30,3 +30,26 @@ Snap the Big Five. See `../roadmap.md` for scope. Contracts are in `src/shared/`
 - Each animal differs: lion rests often and sprints in bursts; leopard hides, then appears;
   elephant is slow and large; buffalo charges in straight lines and turns badly;
   rhino is short-sighted but hears movement, so standing still is safe.
+
+## Parks, night and extras
+| Feature | Rule | Numbers live in `src/core/config.ts` |
+|---|---|---|
+| Parks | Savanna first; winning a safari in one unlocks the next (order in `src/ui/store.ts`) | `PARKS` |
+| Night | Camera and torch share one cone; animals see less; photo scores are higher | `NIGHT` |
+| Fruit | Thrown ahead; the nearest animal to smell it eats it (poor sight, bonus shot) | `FRUIT` |
+| Bushes | Block trails and the park until an elephant goes through | |
+| River and herd | Mara, Open Park only. Cross at fords; the herd is announced before it runs | `RIVER`, `HERD` |
+| Dust | Amboseli. Shortens sight and camera | `DUST` |
+| Flamingos | Nakuru. Walking close puts them up and alerts nearby animals | `FLAMINGO` |
+| Combo | Consecutive sharp photos of different animals, up to x3; lost on a blurry shot or a hit | `COMBO` |
+| Mission | One per round, chosen at random (by the date for the daily) | `MISSIONS` |
+| Daily | Everything follows from the UTC date (`src/core/daily.ts`), the same date as the daily board | |
+
+## Saving
+One `localStorage` entry, `version: 1`. Fields added later are optional when read, so saves from the first
+release keep their album and best scores (`tests/store.test.ts`). The album keeps the best rating and the
+best score of each animal separately, because a combo can make a lower rating outscore a cover shot.
+
+## Leaderboard rules
+Scores are sent once, when a round ends, and never for daily replays or at speed below 100%.
+`MAX_SCORE` in `src/online/boards.ts` must stay above the richest possible round.
