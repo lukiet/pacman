@@ -12,7 +12,7 @@ export const DEPTH = {
   backdrop: 0, ground: 1, water: 2, walls: 3, dots: 4, cones: 5, shadows: 6,
   /** Characters and tall things sort by the y of their feet within this band. */
   actors: 10,
-  canopy: 20, marks: 30, tint: 40, edge: 41, banner: 50,
+  canopy: 20, night: 25, dust: 27, marks: 30, tint: 40, edge: 41, banner: 50,
 };
 
 export const sortDepth = (feetY: number): number => DEPTH.actors + feetY / 10_000;

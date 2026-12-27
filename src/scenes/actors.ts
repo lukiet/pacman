@@ -16,7 +16,8 @@ export class AnimalActor {
   private readonly shadow: Phaser.GameObjects.Image;
   private readonly bubble: Phaser.GameObjects.Text;
   private readonly meter: Phaser.GameObjects.Graphics;
-  private tail?: Phaser.GameObjects.Graphics;
+  private tree?: Phaser.GameObjects.Image;
+  private tail?: Phaser.GameObjects.Image;
   private walked = 0;
   private last: { x: number; y: number };
   private mood = '';
@@ -38,6 +39,7 @@ export class AnimalActor {
     const shown = !view.hidden;
     this.sprite.setVisible(shown);
     this.shadow.setVisible(shown);
+    this.tree?.setVisible(view.hidden);
     this.tail?.setVisible(view.hidden);
     if (view.hidden) {
       this.meter.clear();
@@ -71,8 +73,11 @@ export class AnimalActor {
       const [text, color] =
         view.mood === 'charging' ? ['!!', '#FF5B45'] :
         view.mood === 'alert' ? ['!', '#FFD45C'] :
-        view.mood === 'resting' ? ['z z', '#D6EDF2'] : ['', '#FFF4DC'];
-      this.bubble.setText(text).setColor(color).setFontSize(Math.round((view.mood === 'resting' ? 15 : 28) * dpr()));
+        view.mood === 'resting' ? ['z z', '#D6EDF2'] :
+        view.mood === 'eating' ? ['yum', '#FFD45C'] :
+        view.mood === 'drinking' ? ['sip', '#D6EDF2'] : ['', '#FFF4DC'];
+      const small = view.mood === 'resting' || view.mood === 'eating' || view.mood === 'drinking';
+      this.bubble.setText(text).setColor(color).setFontSize(Math.round((small ? 15 : 28) * dpr()));
       this.pop = view.mood === 'alert' || view.mood === 'charging' ? 250 : 0;
     }
     this.pop = Math.max(0, this.pop - dt);
@@ -90,36 +95,16 @@ export class AnimalActor {
     this.meter.fillStyle(view.alertness >= ALERT.enter ? COLOR.dusk : 0xffe066).fillRect(x - w / 2, top, w * view.alertness, h);
   }
 
-  /** The hidden leopard: a clump of leaves with a spotted tail curling out below it. */
+  /** The hidden leopard: a leafy tree with a spotted tail swinging out of it. */
   private drawTail(view: AnimalView, time: number): void {
+    const w = this.size * T * 1.35;
     const x = view.x * T;
-    const y = view.y * T;
-    this.tail ??= this.scene.add.graphics().setDepth(DEPTH.canopy);
-    const g = this.tail.clear().setVisible(true);
-    const sway = Math.sin(time / 380) * T * 0.1;
-    const at = (dx: number, dy: number): Phaser.Math.Vector2 => new Phaser.Math.Vector2(x + dx * T, y + dy * T);
-    const curve = new Phaser.Curves.CubicBezier(
-      at(0, -0.2), at(-0.2, 1.1), new Phaser.Math.Vector2(x + T * 0.45 + sway, y + T * 1.05),
-      new Phaser.Math.Vector2(x + T * 0.45 + sway, y + T * 0.45),
-    );
-    const points = curve.getSpacedPoints(48);
-    const stroke = (width: number, color: number): void => {
-      g.fillStyle(color);
-      for (const p of points) g.fillCircle(p.x, p.y, (width * T) / 2);
-    };
-    stroke(0.24, COLOR.ink);
-    stroke(0.15, 0xf2b53d);
-    g.fillStyle(COLOR.ink);
-    for (let i = 14; i <= 38; i += 8) g.fillCircle(points[i]!.x, points[i]!.y, T * 0.045);
-    g.fillCircle(points[48]!.x, points[48]!.y, T * 0.12);
-
-    const leaves = [[-0.45, -0.3, 0.34], [0.05, -0.55, 0.42], [0.5, -0.3, 0.32], [0, -0.22, 0.34]] as const;
-    g.fillStyle(COLOR.ink);
-    for (const [dx, dy, r] of leaves) g.fillCircle(x + dx * T, y + dy * T, r * T + 4);
-    g.fillStyle(COLOR.green);
-    for (const [dx, dy, r] of leaves) g.fillCircle(x + dx * T, y + dy * T, r * T);
-    g.fillStyle(0x97a84c);
-    for (const [dx, dy, r] of leaves) g.fillCircle(x + (dx - 0.06) * T, y + (dy - 0.08) * T, r * T * 0.5);
+    const feet = (view.y + FEET) * T;
+    this.tree ??= this.scene.add.image(0, 0, 'leopard-tree').setOrigin(0.5, 0.92);
+    this.tail ??= this.scene.add.image(0, 0, 'leopard-tail').setOrigin(0.5, 0.06);
+    this.tree.setVisible(true).setPosition(x, feet).setDisplaySize(w, w).setDepth(sortDepth(feet));
+    this.tail.setVisible(true).setPosition(x + w * (0.74 - 0.5), feet + w * (0.51 - 0.92))
+      .setDisplaySize(w * 0.31, w * 0.31).setAngle(Math.sin(time / 380) * 14).setDepth(sortDepth(feet) + 0.00001);
   }
 }
 
