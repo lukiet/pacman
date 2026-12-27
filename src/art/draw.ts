@@ -26,3 +26,12 @@ export const group = (transform: string, body: string): string => `<g transform=
 
 export const svg = (size: number, body: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${body}</svg>`;
+
+/** Repeats a shape across all neighbouring tiles so anything crossing an edge wraps around. */
+export function wrap(size: number, body: string): string {
+  let out = '';
+  for (const x of [-size, 0, size]) {
+    for (const y of [-size, 0, size]) out += `<g transform="translate(${x} ${y})">${body}</g>`;
+  }
+  return out;
+}

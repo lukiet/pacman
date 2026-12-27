@@ -1,15 +1,9 @@
-/** Scenery textures. 'ground' and 'rock-wall' repeat seamlessly. */
+/** Scenery textures. 'rock-wall', 'river', 'ford' and every 'ground' repeat seamlessly. */
 import type { SceneryKey } from '../shared/services';
-import { line, oval, path, svg } from './draw';
-
-/** Repeats a shape across all neighbouring tiles so anything crossing an edge wraps around. */
-function wrap(size: number, body: string): string {
-  let out = '';
-  for (const x of [-size, 0, size]) {
-    for (const y of [-size, 0, size]) out += `<g transform="translate(${x} ${y})">${body}</g>`;
-  }
-  return out;
-}
+import { line, oval, path, svg, wrap } from './draw';
+import { flamingo, flamingoFly, wildebeest } from './wildlife';
+import { ford, groundAmboseli, groundMara, groundNakuru, groundTsavo, mountain, river } from './parks';
+import { dustPuff, fruit, leopardTail, leopardTree, stump, tallGrass2, torch } from './props';
 
 const speckle = (points: readonly (readonly [number, number, number])[], color: string): string =>
   points.map(([x, y, r]) => oval(x, y, r * 1.5, r, color, 0)).join('');
@@ -81,7 +75,7 @@ const dot = (): string =>
 const shadow = (): string =>
   oval(32, 32, 30, 12, '#2B1A0E" fill-opacity=".14', 0) + oval(32, 32, 22, 8, '#2B1A0E" fill-opacity=".18', 0);
 
-export const SCENERY: Record<SceneryKey, { size: 64 | 128; draw: () => string }> = {
+export const SCENERY: Record<SceneryKey, { size: 64 | 128 | 256; draw: () => string }> = {
   ground: { size: 128, draw: ground },
   'rock-wall': { size: 64, draw: rockWall },
   'tall-grass': { size: 64, draw: tallGrass },
@@ -91,6 +85,25 @@ export const SCENERY: Record<SceneryKey, { size: 64 | 128; draw: () => string }>
   water: { size: 128, draw: water },
   dot: { size: 64, draw: dot },
   shadow: { size: 64, draw: shadow },
+  'tall-grass-2': { size: 64, draw: tallGrass2 },
+  'leopard-tree': { size: 128, draw: leopardTree },
+  'leopard-tail': { size: 64, draw: leopardTail },
+  stump: { size: 128, draw: stump },
+  fruit: { size: 64, draw: fruit },
+  river: { size: 128, draw: river },
+  ford: { size: 128, draw: ford },
+  flamingo: { size: 128, draw: flamingo },
+  'flamingo-fly': { size: 128, draw: () => flamingoFly(true) },
+  'flamingo-fly-2': { size: 128, draw: () => flamingoFly(false) },
+  wildebeest: { size: 128, draw: () => wildebeest('walk0') },
+  'wildebeest-2': { size: 128, draw: () => wildebeest('walk1') },
+  dust: { size: 128, draw: dustPuff },
+  mountain: { size: 256, draw: mountain },
+  torch: { size: 256, draw: torch },
+  'ground-mara': { size: 256, draw: groundMara },
+  'ground-amboseli': { size: 256, draw: groundAmboseli },
+  'ground-tsavo': { size: 256, draw: groundTsavo },
+  'ground-nakuru': { size: 256, draw: groundNakuru },
 };
 
 export const scenerySvg = (key: SceneryKey): string => svg(SCENERY[key].size, SCENERY[key].draw());

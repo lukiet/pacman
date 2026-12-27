@@ -6,7 +6,10 @@ export type Pose = 'walk0' | 'walk1' | 'rest' | 'charge';
 /** Texture keys. All animals are drawn facing RIGHT; scenes flip for left. */
 export const animalKey = (id: AnimalId, pose: Pose): string => `animal-${id}-${pose}`;
 export type SceneryKey =
-  | 'ground' | 'rock-wall' | 'tall-grass' | 'rock' | 'tree' | 'bush' | 'water' | 'dot' | 'shadow';
+  | 'ground' | 'rock-wall' | 'tall-grass' | 'rock' | 'tree' | 'bush' | 'water' | 'dot' | 'shadow'
+  | 'tall-grass-2' | 'leopard-tree' | 'leopard-tail' | 'stump' | 'fruit'
+  | 'river' | 'ford' | 'flamingo' | 'flamingo-fly' | 'flamingo-fly-2' | 'wildebeest' | 'wildebeest-2'
+  | 'dust' | 'mountain' | 'torch' | 'ground-mara' | 'ground-amboseli' | 'ground-tsavo' | 'ground-nakuru';
 export const EXPLORER_KEY = 'explorer';
 /*
  * src/art/index.ts must export:
