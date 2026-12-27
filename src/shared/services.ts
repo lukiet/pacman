@@ -16,7 +16,8 @@ export const EXPLORER_KEY = 'explorer';
 
 /* ---------- audio (src/audio) ---------- */
 export type SfxName =
-  | 'shutter' | 'dot' | 'step' | 'alert' | 'charge' | 'hit' | 'win' | 'lose' | 'click' | `call-${AnimalId}`;
+  | 'shutter' | 'dot' | 'step' | 'alert' | 'charge' | 'hit' | 'win' | 'lose' | 'click' | `call-${AnimalId}`
+  | 'throw' | 'munch' | 'crunch' | 'combo' | 'mission' | 'flap' | 'splash' | 'wind' | 'herd';
 export interface Sound {
   unlock(): void;                 // call from a user gesture
   play(name: SfxName): void;
