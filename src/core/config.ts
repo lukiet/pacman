@@ -66,7 +66,7 @@ export const PHOTO = {
   facingBonus: 0.1,
   moodBonus: 0.15,
   /** closeness below this is 'blurry'. */
-  blurryCloseness: 0.2,
+  blurryCloseness: 0.35,
   greatQuality: 0.6,
   coverQuality: 0.9,
   coverCloseness: 0.7,
@@ -145,8 +145,8 @@ export const LEOPARD_HIDE = {
 };
 
 export const SPAWN = {
-  trailsMinDistance: 8,
-  parkMinDistance: 12,
+  trailsMinDistance: 12,
+  parkMinDistance: 16,
   animalSpacing: 3,
 };
 

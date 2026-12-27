@@ -26,7 +26,8 @@ export function evaluateShot(shot: Shot): PhotoResult {
 
   let rating: Rating = 'good';
   if (closeness < PHOTO.blurryCloseness) rating = 'blurry';
-  else if (quality >= PHOTO.coverQuality && closeness >= PHOTO.coverCloseness) rating = 'cover';
+  // A cover needs the animal's face.
+  else if (shot.facingCamera && quality >= PHOTO.coverQuality && closeness >= PHOTO.coverCloseness) rating = 'cover';
   else if (quality >= PHOTO.greatQuality) rating = 'great';
 
   const raw =
