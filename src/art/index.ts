@@ -6,8 +6,8 @@ import { SCENERY, scenerySvg } from './scenery';
 
 const POSES: readonly Pose[] = ['walk0', 'walk1', 'rest', 'charge'];
 
-/** Animal textures are 128x128; scenes size them with setDisplaySize. */
-const ANIMAL_PX = 128;
+/** Loaded at twice the drawing size so they stay sharp on dense screens. */
+const ANIMAL_PX = 256;
 
 // Base64 is required: Phaser's loader decodes data URLs with atob. The SVG is pure ASCII.
 const toDataUrl = (source: string): string => `data:image/svg+xml;base64,${btoa(source)}`;
@@ -21,7 +21,7 @@ export function loadArt(scene: Phaser.Scene): void {
     }
   }
   for (const key of Object.keys(SCENERY) as SceneryKey[]) {
-    const size = SCENERY[key].size;
+    const size = SCENERY[key].size * 2;
     scene.load.svg(key, toDataUrl(scenerySvg(key)), { width: size, height: size });
   }
   scene.load.image(EXPLORER_KEY, 'assets/explorer.png');
