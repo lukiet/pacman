@@ -238,3 +238,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sf-ink
   .sf-flash { display: none; }
   .sf-btn:active, .sf-shutter.sf-on { transform: none; }
 }
+
+/* ---- in-game hints ---- */
+.sf-tip {
+  position: absolute; z-index: 2; left: 50%; top: calc(var(--sf-top) + 8px); transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; margin: 0; padding: 8px 14px;
+  text-align: center; font-weight: bold; background: var(--sf-cream); border: 3px solid var(--sf-ink);
+  border-radius: 14px; font-size: 14px;
+}
+.sf-shutter.sf-ready { box-shadow: 0 0 0 6px #ffd45c, 0 0 18px 8px rgba(255, 212, 92, 0.7); }
+#game canvas { display: block; }
