@@ -15,7 +15,21 @@ export interface Animal extends AnimalView {
   hideMs: number;
 }
 
-export abstract class World implements WorldBase {
+/** What the game rules offer beyond the shared contracts. */
+export interface Aim { animal: Animal; photo: PhotoResult }
+
+export interface CoreWorld extends WorldBase {
+  readonly level: number;
+  readonly targets: readonly AnimalId[];
+  /** True once every target has a sharp photo. */
+  readonly won: boolean;
+  /** The shot the shutter would take right now, without taking it. */
+  aim(): Aim | null;
+  /** False if something between the two points blocks the view. */
+  canSee(a: Vec, b: Vec): boolean;
+}
+
+export abstract class World implements CoreWorld {
   abstract readonly width: number;
   abstract readonly height: number;
   readonly explorer: ExplorerView = {
@@ -261,11 +275,15 @@ export abstract class World implements WorldBase {
     }
   }
 
-  takePhoto(): PhotoResult | null {
+  canSee(a: Vec, b: Vec): boolean {
+    return this.lineOfSight(a, b);
+  }
+
+  aim(): Aim | null {
     if (this.over || this.filmLeft <= 0) return null;
     const e = this.explorer;
     const done = photographed(this.photos);
-    let best: { animal: Animal; photo: PhotoResult } | null = null;
+    let best: Aim | null = null;
     for (const a of this.animals) {
       if (a.hidden) continue;
       const d = distance(e, a);
@@ -283,6 +301,11 @@ export abstract class World implements WorldBase {
       });
       if (!best || photo.score > best.photo.score) best = { animal: a, photo };
     }
+    return best;
+  }
+
+  takePhoto(): PhotoResult | null {
+    const best = this.aim();
     if (!best) return null;
 
     const { animal, photo } = best;

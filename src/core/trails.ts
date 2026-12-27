@@ -3,7 +3,7 @@ import type { Dir, TrailsWorld, Vec } from '../shared/types';
 import { EXPLORER, ROUND, SPAWN } from './config';
 import { distance, pick, toward, type Rng } from './math';
 import { TRAIL_MAPS } from './maps';
-import { World, type Animal } from './world';
+import { World, type Animal, type CoreWorld } from './world';
 
 const STEP: Record<Dir, Vec> = {
   up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
@@ -12,7 +12,7 @@ const DIRS: readonly Dir[] = ['up', 'down', 'left', 'right'];
 const OPPOSITE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const EPS = 1e-6;
 
-export interface CoreTrailsWorld extends TrailsWorld {
+export interface CoreTrailsWorld extends TrailsWorld, CoreWorld {
   /** Stand still (needed to hide from the rhino). queueDir starts moving again. */
   stop(): void;
 }
