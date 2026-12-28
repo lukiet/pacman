@@ -6,6 +6,7 @@ import type { AnimalId, GameEvent, Prop, Vec } from '../shared/types';
 import { COLOR, DEPTH, dpr, label, reducedMotion, sortDepth, T } from './common';
 import { grassKey, groundKey } from './park-art';
 import { RoundScene } from './round';
+import { tiled } from './tiled';
 
 const SIZE: Record<AnimalId | 'explorer', number> = {
   explorer: 1.7, lion: 2.1, leopard: 1.9, elephant: 2.9, buffalo: 2.3, rhino: 2.5,
@@ -38,10 +39,8 @@ export class ParkScene extends RoundScene<CoreParkWorld> {
     this.water = undefined;
     this.herdMarks = undefined;
     this.herdWord = undefined;
-    this.add.tileSprite(-margin, -margin, width * T + margin * 2, height * T + margin * 2, 'rock-wall')
-      .setOrigin(0).setTileScale(0.5).setTint(0x8a7b70).setDepth(DEPTH.backdrop);
-    this.add.tileSprite(0, 0, width * T, height * T, groundKey(this.world.park))
-      .setOrigin(0).setTileScale(0.5).setDepth(DEPTH.ground);
+    tiled(this, -margin, -margin, width * T + margin * 2, height * T + margin * 2, 'rock-wall', DEPTH.backdrop, 0x8a7b70);
+    tiled(this, 0, 0, width * T, height * T, groundKey(this.world.park), DEPTH.ground);
     if (this.world.park === 'amboseli') this.buildSkyline();
     this.buildRiver();
     const patches = this.add.graphics().setDepth(DEPTH.ground + 0.5);

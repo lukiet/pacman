@@ -5,6 +5,7 @@ import type { AnimalId, GameEvent, Vec } from '../shared/types';
 import { COLOR, DEPTH, sortDepth, T } from './common';
 import { grassKey, groundKey } from './park-art';
 import { RoundScene } from './round';
+import { tiled } from './tiled';
 
 const SIZE: Record<AnimalId | 'explorer', number> = {
   explorer: 1.45, lion: 1.65, leopard: 1.55, elephant: 1.95, buffalo: 1.75, rhino: 1.8,
@@ -29,10 +30,8 @@ export class TrailsScene extends RoundScene<CoreTrailsWorld> {
   protected buildScenery(): void {
     const { width, height, walls, grass, dots } = this.world;
     const margin = 30 * T;
-    this.add.tileSprite(-margin, -margin, width * T + margin * 2, height * T + margin * 2, 'rock-wall')
-      .setOrigin(0).setTileScale(0.5).setTint(0x8a7b70).setDepth(DEPTH.backdrop);
-    this.add.tileSprite(0, 0, width * T, height * T, groundKey(this.world.park))
-      .setOrigin(0).setTileScale(0.5).setDepth(DEPTH.ground);
+    tiled(this, -margin, -margin, width * T + margin * 2, height * T + margin * 2, 'rock-wall', DEPTH.backdrop, 0x8a7b70);
+    tiled(this, 0, 0, width * T, height * T, groundKey(this.world.park), DEPTH.ground);
 
     const edges = this.add.graphics().setDepth(DEPTH.walls + 0.5);
     const open = (x: number, y: number): boolean =>
